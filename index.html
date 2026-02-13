@@ -1,0 +1,657 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Origination Nexus Quiz 💎</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;500;700;900&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            /* 🎨 DARK THEME (Default) */
+            --primary: #00f260;
+            --primary-dark: #00b347;
+            --bg-body: #0f172a;
+            --card-bg: #1e293b;
+            --text-main: #ffffff;
+            --text-sec: #94a3b8;
+            --navbar-bg: rgba(30, 41, 59, 0.85);
+            --btn-dark-bg: #334155;
+            --btn-dark-shadow: #1e293b;
+            
+            --font: 'Outfit', sans-serif;
+            --btn-radius: 16px;
+            --btn-depth: 6px;
+        }
+
+        /* ☀️ LIGHT THEME OVERRIDES */
+        body.light-mode {
+            --bg-body: #f0f9ff;
+            --card-bg: #ffffff;
+            --text-main: #1e293b;
+            --text-sec: #64748b;
+            --navbar-bg: rgba(255, 255, 255, 0.85);
+            --btn-dark-bg: #e2e8f0;
+            --btn-dark-shadow: #cbd5e1;
+        }
+
+        /* RESET */
+        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; outline: none; }
+        input, textarea { user-select: text !important; -webkit-user-select: text !important; }
+
+        body {
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            font-family: var(--font);
+            margin: 0; padding: 0;
+            height: 100dvh; width: 100vw;
+            overflow: hidden;
+            display: flex; flex-direction: column;
+            transition: background 0.3s, color 0.3s;
+        }
+
+        /* BACKGROUND ANIMATION */
+        .bg-glow {
+            position: absolute; width: 200%; height: 200%; top: -50%; left: -50%;
+            background: radial-gradient(circle, rgba(0, 242, 96, 0.05) 0%, transparent 70%);
+            animation: rotateBg 20s linear infinite; z-index: -1; pointer-events: none;
+        }
+        @keyframes rotateBg { from {transform: rotate(0deg);} to {transform: rotate(360deg);} }
+
+        /* --- 🏗️ VIEW SYSTEM --- */
+        .view { display: none; flex: 1; flex-direction: column; width: 100%; height: 100%; overflow: hidden; }
+        .view.active { display: flex; animation: fadeScale 0.3s ease-out; }
+        @keyframes fadeScale { from {opacity:0; transform: scale(0.98);} to {opacity:1; transform: scale(1);} }
+
+        /* --- 🧱 COMPONENTS --- */
+        
+        /* HEADER */
+        .navbar {
+            padding: 15px 20px;
+            background: var(--navbar-bg);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            display: flex; justify-content: space-between; align-items: center;
+            z-index: 50;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.05);
+        }
+        .brand { font-weight: 900; font-size: 18px; letter-spacing: 1px; color: var(--primary); text-shadow: 0 0 10px rgba(0,255,0,0.2); }
+        .coin-badge { 
+            background: rgba(255,215,0,0.1); padding: 6px 14px; border-radius: 20px; 
+            border: 1px solid gold; color: gold; font-weight: bold; font-size: 14px; display: flex; align-items: center; gap: 5px;
+        }
+
+        /* SCROLL AREA */
+        .content { flex: 1; overflow-y: auto; padding: 20px; padding-bottom: 120px; }
+
+        /* 💎 3D RAISED BUTTONS */
+        .btn-3d {
+            width: 100%; padding: 16px; border: none; border-radius: var(--btn-radius);
+            font-family: var(--font); font-weight: 800; text-transform: uppercase; letter-spacing: 1px;
+            color: #fff; cursor: pointer; position: relative;
+            transform: translateY(0); transition: transform 0.1s;
+            display: flex; align-items: center; justify-content: center; gap: 10px;
+        }
+        
+        .btn-green { background: var(--primary); box-shadow: 0 var(--btn-depth) 0 var(--primary-dark); color: #000; }
+        .btn-blue { background: #3b82f6; box-shadow: 0 var(--btn-depth) 0 #1d4ed8; }
+        .btn-purple { background: #8b5cf6; box-shadow: 0 var(--btn-depth) 0 #6d28d9; }
+        .btn-red { background: #ef4444; box-shadow: 0 var(--btn-depth) 0 #b91c1c; }
+        
+        /* Dark buttons adapt to Light Mode */
+        .btn-dark { background: var(--btn-dark-bg); box-shadow: 0 var(--btn-depth) 0 var(--btn-dark-shadow); color: var(--text-sec); }
+        .light-mode .btn-dark { color: #475569; font-weight: 900; }
+
+        .btn-3d:active { transform: translateY(var(--btn-depth)); box-shadow: 0 0 0 transparent !important; }
+        .btn-3d:disabled { filter: grayscale(1); opacity: 0.6; pointer-events: none; }
+
+        /* INPUTS */
+        .glass-input {
+            width: 100%; padding: 15px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.2);
+            background: rgba(0,0,0,0.2); color: var(--text-main); margin-bottom: 15px; font-family: var(--font); font-weight: 600;
+        }
+        .light-mode .glass-input { background: rgba(0,0,0,0.05); border-color: rgba(0,0,0,0.1); }
+
+        /* CARDS */
+        .glass-card {
+            background: var(--card-bg); border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 20px; padding: 20px; margin-bottom: 20px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+        .light-mode .glass-card { border: 1px solid #e2e8f0; box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.05); }
+
+        /* --- 🧠 QUIZ PROGRESS (LIQUID CAPSULE) --- */
+        .capsule-track {
+            flex: 1; height: 18px; background: rgba(0,0,0,0.1); 
+            border-radius: 50px; margin: 0 15px; overflow: hidden; border: 1px solid rgba(255,255,255,0.1);
+        }
+        .light-mode .capsule-track { background: #e2e8f0; border: none; }
+
+        .liquid-fill {
+            height: 100%; width: 0%;
+            background: linear-gradient(90deg, #ff00cc, #333399);
+            background-size: 200% 200%;
+            animation: liquidFlow 2s ease infinite;
+            border-radius: 50px;
+            transition: width 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+            box-shadow: 0 0 15px rgba(51, 51, 153, 0.5);
+        }
+        @keyframes liquidFlow { 0% {background-position: 0% 50%;} 50% {background-position: 100% 50%;} 100% {background-position: 0% 50%;} }
+
+        /* --- 🧠 QUIZ OPTIONS --- */
+        .quiz-option {
+            width: 100%; padding: 18px; margin-bottom: 12px; text-align: left;
+            background: var(--btn-dark-bg); color: var(--text-main); border-radius: 14px; font-weight: 600;
+            border: 2px solid transparent; transition: 0.2s; cursor: pointer;
+        }
+        .light-mode .quiz-option { background: #f1f5f9; color: #1e293b; }
+
+        .quiz-option.selected { border-color: var(--primary); background: rgba(0, 242, 96, 0.1); transform: translateX(5px); }
+        .quiz-option.correct { background: #22c55e !important; border-color: #22c55e; color: #fff; box-shadow: 0 0 15px rgba(34, 197, 94, 0.4); }
+        .quiz-option.wrong { background: #ef4444 !important; border-color: #ef4444; opacity: 0.5; color: white; }
+
+        /* --- 👤 AVATAR --- */
+        .avatar { 
+            width: 90px; height: 90px; border-radius: 50%; margin: 0 auto 10px;
+            background: url('https://api.dicebear.com/7.x/avataaars/svg?seed=BossAryan') center/cover;
+            border: 3px solid var(--primary); box-shadow: 0 0 20px var(--primary);
+        }
+
+        /* --- ⚙️ SETTINGS --- */
+        .color-dot {
+            width: 40px; height: 40px; border-radius: 50%; display: inline-block; margin-right: 10px; cursor: pointer; border: 2px solid white; transition: transform 0.2s;
+        }
+        .color-dot:active { transform: scale(0.9); }
+
+        /* ANIMATIONS */
+        @keyframes pop { 50% { transform: scale(1.2); } }
+        .animate-pop { animation: pop 0.3s ease; }
+        .confetti { position: fixed; width: 8px; height: 8px; top: -10px; z-index: 100; pointer-events: none; border-radius: 2px; }
+
+    </style>
+</head>
+<body class="">
+    <div class="bg-glow"></div>
+
+    <!-- ==================== 🔐 LOGIN VIEW ==================== -->
+    <div id="view-login" class="view active">
+        <div class="content" style="display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center;">
+            <h1 style="font-size: 32px; margin-bottom: 10px;">ORIGINATION<br><span style="color:var(--primary)">NEXUS</span></h1>
+            <p style="color: var(--text-sec); margin-bottom: 40px;">Version 10.0 Platinum</p>
+            
+            <div class="glass-card" style="width: 100%;">
+                <input type="text" id="username-input" class="glass-input" placeholder="Enter Your Name">
+                <button class="btn-3d btn-green" onclick="login()">START SESSION 🚀</button>
+            </div>
+
+            <div class="glass-card" style="width: 100%; margin-top: 10px; border-style: dashed;">
+                <p style="font-size: 12px; margin-bottom: 10px; font-weight: bold; color: var(--text-sec);">LOST YOUR ACCOUNT?</p>
+                <input type="text" id="recover-input" class="glass-input" placeholder="Paste Recovery Code Here...">
+                <button class="btn-3d btn-dark" style="font-size: 12px; padding: 10px;" onclick="recoverAccount()">RESTORE DATA ♻️</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== 🏠 HOME VIEW ==================== -->
+    <div id="view-home" class="view">
+        <div class="navbar">
+            <div class="brand">NEXUS</div>
+            <div class="coin-badge" onclick="switchView('view-shop')">🪙 <span id="coin-display">0</span></div>
+        </div>
+
+        <div class="content">
+            <!-- 👋 HEADER -->
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                <div>
+                    <div style="font-size: 12px; color: var(--text-sec); font-weight: 700;">CEO DASHBOARD</div>
+                    <div id="user-display" style="font-size: 22px; font-weight: 900;">Boss Aryan</div>
+                </div>
+                <button class="btn-3d btn-dark" style="width: auto; padding: 10px;" onclick="switchView('view-settings')">⚙️</button>
+            </div>
+
+            <!-- 🌍 HERO BUTTON -->
+            <button class="btn-3d btn-blue" style="height: 90px; font-size: 18px; margin-bottom: 25px;" onclick="startQuiz('Current Affairs Today', 5)">
+                🌍 CURRENT AFFAIRS MODE
+            </button>
+
+            <!-- 🛠️ CUSTOM MAKER (FIXED SELECTORS) -->
+            <div class="glass-card">
+                <h3 style="margin-top: 0;">⚡ QUIZ FABRICATOR</h3>
+                <input id="custom-topic" type="text" class="glass-input" placeholder="Topic? (e.g. AI, Space)">
+                
+                <!-- QUANTITY SELECTOR -->
+                <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-bottom: 15px;">
+                    <button id="btn-q5" class="btn-3d btn-green" style="padding: 10px; font-size: 14px;" onclick="setQCount(5)">5 Qs</button>
+                    <button id="btn-q10" class="btn-3d btn-dark" style="padding: 10px; font-size: 14px;" onclick="setQCount(10)">10 Qs</button>
+                    <button id="btn-q46" class="btn-3d btn-dark" style="padding: 10px; font-size: 14px;" onclick="setQCount(46)">46 Qs</button>
+                </div>
+
+                <button class="btn-3d btn-purple" onclick="fabricateQuiz()">FABRICATE LEVEL</button>
+            </div>
+
+            <!-- MODULES -->
+            <h4 style="color: var(--text-sec); margin-bottom: 10px;">QUICK ACCESS</h4>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                <button class="btn-3d btn-dark" onclick="startQuiz('General Knowledge', 5)">🧠 GK</button>
+                <button class="btn-3d btn-dark" onclick="startQuiz('Science', 5)">🧪 Science</button>
+                <button class="btn-3d btn-dark" onclick="startQuiz('Technology', 5)">💻 Tech</button>
+                <button class="btn-3d btn-dark" onclick="startQuiz('History', 5)">🏛️ History</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== 🧠 QUIZ VIEW ==================== -->
+    <div id="view-quiz" class="view">
+        <div class="navbar">
+            <button class="btn-3d btn-dark" style="width: auto; padding: 5px 15px;" onclick="quitQuiz()">✕</button>
+            
+            <!-- 💧 DYNAMIC LIQUID CAPSULE -->
+            <div class="capsule-track">
+                <div id="progress-bar" class="liquid-fill"></div>
+            </div>
+
+            <div style="font-size: 24px; font-weight: bold;">∞</div>
+        </div>
+
+        <div class="content" style="display: flex; flex-direction: column; justify-content: center;">
+            <div id="loader" style="text-align: center; display: none;">
+                <div style="font-size: 50px; animation: pop 0.6s infinite alternate;">💎</div>
+                <p style="font-weight: bold; margin-top: 10px;">NEXUS AI GENERATING...</p>
+            </div>
+
+            <div id="quiz-ui" style="display: none;">
+                <div class="glass-card">
+                    <span id="q-progress" style="font-size: 12px; color: var(--primary); font-weight: 800;">QUESTION 1</span>
+                    <h2 id="q-text" style="margin-top: 10px; line-height: 1.4;">Loading...</h2>
+                </div>
+
+                <div id="options-area"></div>
+
+                <button id="check-btn" class="btn-3d btn-dark" style="margin-top: 20px;" onclick="checkAnswer()" disabled>CHECK ANSWER</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== ⚙️ SETTINGS VIEW ==================== -->
+    <div id="view-settings" class="view">
+        <div class="navbar">
+            <button class="btn-3d btn-dark" style="width: auto; padding: 5px 15px;" onclick="switchView('view-home')">←</button>
+            <div>SETTINGS</div>
+            <div></div>
+        </div>
+        <div class="content">
+            <div class="glass-card" style="text-align: center;">
+                <div class="avatar"></div>
+                <h2 id="settings-name">Boss Aryan</h2>
+                <div class="coin-badge" style="justify-content: center; margin: 10px auto; width: fit-content;">
+                    🪙 <span id="settings-coins">0</span>
+                </div>
+            </div>
+
+            <div class="glass-card">
+                <h3>💡 DISPLAY</h3>
+                <button class="btn-3d btn-dark" onclick="toggleLightMode()" id="btn-theme">☀️ ENABLE FLASH LIGHT</button>
+            </div>
+
+            <div class="glass-card">
+                <h3>🎨 NEON COLOR</h3>
+                <div class="color-dot" style="background: #00f260;" onclick="setTheme('#00f260')"></div>
+                <div class="color-dot" style="background: #00c6ff;" onclick="setTheme('#00c6ff')"></div>
+                <div class="color-dot" style="background: #ff00cc;" onclick="setTheme('#ff00cc')"></div>
+                <div class="color-dot" style="background: gold;" onclick="setTheme('gold')"></div>
+            </div>
+
+            <!-- 🔐 RECOVERY SYSTEM -->
+            <div class="glass-card" style="border-color: var(--primary);">
+                <h3>🔐 TIME CAPSULE CODE</h3>
+                <p style="font-size: 12px; color: var(--text-sec); margin-bottom: 10px;">Copy this code to save your progress manually.</p>
+                <div id="recovery-code-display" style="background: rgba(0,0,0,0.2); padding: 10px; font-family: monospace; border-radius: 8px; word-break: break-all; font-size: 12px; border: 1px dashed var(--text-sec);">
+                    GENERATING...
+                </div>
+                <button class="btn-3d btn-blue" style="margin-top: 10px; font-size: 12px; padding: 10px;" onclick="generateRecovery()">REFRESH CODE 🔄</button>
+            </div>
+
+            <div class="glass-card">
+                <h3>🔑 API KEY</h3>
+                <input type="password" id="api-key" class="glass-input" placeholder="Gemini API Key..." onchange="saveKey()">
+            </div>
+
+            <div class="glass-card" style="text-align: center;">
+                <p style="font-size: 12px; color: var(--text-sec);">Origination Nexus v10.0</p>
+                <p style="color: var(--primary); font-weight: 900; font-size: 18px; margin-top: 5px;">Build by Aryan</p>
+            </div>
+            
+            <button class="btn-3d btn-red" onclick="logout()">LOG OUT</button>
+        </div>
+    </div>
+
+    <!-- ==================== 🛒 SHOP VIEW ==================== -->
+    <div id="view-shop" class="view">
+        <div class="navbar">
+            <button class="btn-3d btn-dark" style="width: auto; padding: 5px 15px;" onclick="switchView('view-home')">←</button>
+            <div>ITEM SHOP</div>
+            <div></div>
+        </div>
+        <div class="content">
+            <div class="glass-card" style="text-align: center; border-color: gold;">
+                <h2>BALANCE</h2>
+                <h1 style="color: gold; text-shadow: 0 0 20px rgba(255,215,0,0.5);">🪙 <span id="shop-coins">0</span></h1>
+            </div>
+
+            <div class="shop-item glass-card" style="display: flex; justify-content: space-between; align-items: center; padding: 15px;">
+                <div>
+                    <div style="font-weight: bold;">⚡ INFINITE POWER</div>
+                    <div style="font-size: 12px; opacity: 0.7;">Unlimited Hearts (Active)</div>
+                </div>
+                <button class="btn-3d btn-green" style="width: auto; padding: 10px 15px;" disabled>OWNED</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- ⚙️ CORE STATE ---
+        let user = {
+            name: localStorage.getItem('nexus_name') || "",
+            coins: parseInt(localStorage.getItem('nexus_coins') || "0"),
+            theme: localStorage.getItem('nexus_theme') || "#00f260",
+            lightMode: localStorage.getItem('nexus_light') === 'true',
+            apiKey: localStorage.getItem('nexus_key') || ""
+        };
+
+        let quizData = [];
+        let qIndex = 0;
+        let score = 0;
+        let selected = null;
+        let qCount = 5;
+
+        // INIT
+        applyTheme(user.theme);
+        if(user.lightMode) document.body.classList.add('light-mode');
+        if(user.apiKey) document.getElementById('api-key').value = user.apiKey;
+        
+        if(user.name) {
+            updateUserUI();
+            switchView('view-home');
+        }
+
+        // --- 🔐 AUTH & RECOVERY ---
+        function login() {
+            const name = document.getElementById('username-input').value.trim();
+            if(name) {
+                user.name = name;
+                user.coins = 50; 
+                saveUser();
+                updateUserUI();
+                alert(`Welcome, CEO ${name}! +50 Coins.`);
+                switchView('view-home');
+            } else {
+                alert("Enter Name!");
+            }
+        }
+
+        function logout() {
+            if(confirm("Log out? Be sure to save your Recovery Code first!")) switchView('view-login');
+        }
+
+        function generateRecovery() {
+            // Create a Base64 string of user data
+            const json = JSON.stringify(user);
+            const code = btoa(json); // Simple encoding
+            document.getElementById('recovery-code-display').innerText = code;
+            alert("Code Generated! Copy it safely.");
+        }
+
+        function recoverAccount() {
+            const code = document.getElementById('recover-input').value.trim();
+            try {
+                const json = atob(code);
+                const data = JSON.parse(json);
+                
+                if(data.name && data.coins !== undefined) {
+                    user = data;
+                    saveUser();
+                    updateUserUI();
+                    applyTheme(user.theme);
+                    if(user.lightMode) document.body.classList.add('light-mode'); else document.body.classList.remove('light-mode');
+                    
+                    alert(`WELCOME BACK, ${user.name}! Data Restored.`);
+                    switchView('view-home');
+                } else {
+                    throw new Error("Invalid Data");
+                }
+            } catch(e) {
+                alert("❌ INVALID CODE. Cannot restore.");
+            }
+        }
+
+        function saveUser() {
+            localStorage.setItem('nexus_name', user.name);
+            localStorage.setItem('nexus_coins', user.coins);
+            localStorage.setItem('nexus_theme', user.theme);
+            localStorage.setItem('nexus_light', user.lightMode);
+        }
+        
+        function saveKey() {
+            user.apiKey = document.getElementById('api-key').value.trim();
+            localStorage.setItem('nexus_key', user.apiKey);
+            alert("API Key Saved! Systems Online.");
+        }
+
+        function updateUserUI() {
+            document.getElementById('user-display').innerText = user.name;
+            document.getElementById('settings-name').innerText = user.name;
+            document.getElementById('coin-display').innerText = user.coins;
+            document.getElementById('settings-coins').innerText = user.coins;
+            document.getElementById('shop-coins').innerText = user.coins;
+            generateRecovery(); // Auto-gen code in settings
+        }
+
+        // --- 🎨 VISUALS ---
+        function toggleLightMode() {
+            user.lightMode = !user.lightMode;
+            if(user.lightMode) {
+                document.body.classList.add('light-mode');
+                document.getElementById('btn-theme').innerText = "🌑 ENABLE DARK MODE";
+            } else {
+                document.body.classList.remove('light-mode');
+                document.getElementById('btn-theme').innerText = "☀️ ENABLE FLASH LIGHT";
+            }
+            saveUser();
+        }
+
+        function setTheme(color) {
+            user.theme = color;
+            applyTheme(color);
+            saveUser();
+        }
+
+        function applyTheme(color) {
+            document.documentElement.style.setProperty('--primary', color);
+            // Simple logic for shadow color
+            document.documentElement.style.setProperty('--primary-dark', color === 'gold' ? 'orange' : color); 
+        }
+
+        // --- 🧭 NAV & SELECTOR ---
+        function switchView(id) {
+            document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+            document.getElementById(id).classList.add('active');
+        }
+
+        function setQCount(n) {
+            qCount = n;
+            // Reset Buttons
+            ['btn-q5', 'btn-q10', 'btn-q46'].forEach(id => {
+                const btn = document.getElementById(id);
+                btn.className = "btn-3d btn-dark";
+            });
+            
+            // Highlight Selected
+            const activeBtn = document.getElementById(`btn-q${n}`);
+            activeBtn.className = "btn-3d btn-green";
+        }
+
+        // --- 🧠 QUIZ ENGINE ---
+        function fabricateQuiz() {
+            const topic = document.getElementById('custom-topic').value || "Random Facts";
+            startQuiz(topic, qCount);
+        }
+
+        async function startQuiz(topic, count) {
+            if(!user.apiKey) {
+                alert("⚠️ SYSTEM OFFLINE: Enter API Key in Settings!");
+                switchView('view-settings');
+                return;
+            }
+
+            switchView('view-quiz');
+            document.getElementById('loader').style.display = 'block';
+            document.getElementById('quiz-ui').style.display = 'none';
+            document.getElementById('progress-bar').style.width = "0%";
+            
+            let finalTopic = topic;
+            if(topic === "Current Affairs Today") {
+                finalTopic = `Current News events from ${new Date().toDateString()}`;
+            }
+
+            const prompt = `Generate ${count} interesting multiple choice questions about "${finalTopic}".
+            JSON Format: [{"q":"Question","o":["A","B","C","D"],"a":"Correct Answer String"}]`;
+
+            try {
+                const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${user.apiKey}`, {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
+                });
+
+                const data = await response.json();
+                const text = data.candidates[0].content.parts[0].text.replace(/```json|```/g, '').trim();
+                quizData = JSON.parse(text);
+
+                qIndex = 0;
+                score = 0;
+                document.getElementById('loader').style.display = 'none';
+                document.getElementById('quiz-ui').style.display = 'block';
+                renderQuestion();
+
+            } catch(e) {
+                alert("Connection Error. Check API Key.");
+                switchView('view-home');
+            }
+        }
+
+        function renderQuestion() {
+            const data = quizData[qIndex];
+            
+            // 💧 LIQUID CAPSULE UPDATE
+            const pct = (qIndex / quizData.length) * 100;
+            document.getElementById('progress-bar').style.width = pct + "%";
+
+            document.getElementById('q-progress').innerText = `QUESTION ${qIndex + 1} / ${quizData.length}`;
+            document.getElementById('q-text').innerText = data.q;
+            
+            const area = document.getElementById('options-area');
+            area.innerHTML = '';
+            selected = null;
+            
+            const checkBtn = document.getElementById('check-btn');
+            checkBtn.disabled = true;
+            checkBtn.className = "btn-3d btn-dark";
+            checkBtn.innerText = "CHECK ANSWER";
+            checkBtn.onclick = checkAnswer;
+
+            data.o.forEach(opt => {
+                const btn = document.createElement('div');
+                btn.className = "quiz-option";
+                btn.innerText = opt;
+                btn.onclick = () => {
+                    document.querySelectorAll('.quiz-option').forEach(b => b.classList.remove('selected'));
+                    btn.classList.add('selected');
+                    selected = opt;
+                    checkBtn.disabled = false;
+                    checkBtn.className = "btn-3d btn-green";
+                };
+                area.appendChild(btn);
+            });
+        }
+
+        function checkAnswer() {
+            const data = quizData[qIndex];
+            const allOpts = document.querySelectorAll('.quiz-option');
+            const checkBtn = document.getElementById('check-btn');
+            let isCorrect = false;
+
+            allOpts.forEach(opt => {
+                opt.style.pointerEvents = 'none';
+                if (opt.innerText === data.a) opt.classList.add('correct');
+                if (opt.innerText === selected && selected !== data.a) opt.classList.add('wrong');
+                if (opt.innerText === selected && selected === data.a) isCorrect = true;
+            });
+
+            if(isCorrect) {
+                score++;
+                playDing(); fireConfetti();
+                checkBtn.innerText = "CORRECT! NEXT ➜";
+            } else {
+                checkBtn.innerText = "WRONG. NEXT ➜";
+                checkBtn.className = "btn-3d btn-red";
+            }
+            checkBtn.onclick = nextQuestion;
+        }
+
+        function nextQuestion() {
+            qIndex++;
+            if(qIndex < quizData.length) {
+                renderQuestion();
+            } else {
+                finishQuiz();
+            }
+        }
+
+        function finishQuiz() {
+            // Fill bar to 100%
+            document.getElementById('progress-bar').style.width = "100%";
+            
+            if(score === quizData.length) {
+                user.coins += 20;
+                saveUser(); updateUserUI();
+                alert(`PERFECT SCORE! 🏆\n+20 Gold Coins.\nBalance: ${user.coins}`);
+                playDing(); fireConfetti();
+            } else {
+                alert(`Quiz Complete.\nScore: ${score}/${quizData.length}`);
+            }
+            switchView('view-home');
+        }
+
+        function quitQuiz() {
+            if(confirm("Quit now?")) switchView('view-home');
+        }
+
+        // --- 🔊 FX ---
+        function playDing() {
+            const ctx = new (window.AudioContext || window.webkitAudioContext)();
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.connect(gain); gain.connect(ctx.destination);
+            osc.type = 'sine'; osc.frequency.setValueAtTime(800, ctx.currentTime);
+            gain.gain.setValueAtTime(0.1, ctx.currentTime);
+            osc.start(); osc.stop(ctx.currentTime + 0.1);
+        }
+
+        function fireConfetti() {
+            for(let i=0; i<50; i++) {
+                const c = document.createElement('div');
+                c.className = 'confetti';
+                c.style.left = Math.random()*100+'vw';
+                c.style.backgroundColor = `hsl(${Math.random()*360},100%,50%)`;
+                c.style.animation = `fall ${Math.random()*2+1}s linear`;
+                document.body.appendChild(c);
+                setTimeout(()=>c.remove(), 3000);
+            }
+        }
+        const style = document.createElement('style');
+        style.innerHTML = `@keyframes fall { to {transform: translateY(100vh) rotate(720deg);} }`;
+        document.head.appendChild(style);
+
+    </script>
+</body>
+</html>
